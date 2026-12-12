@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel | THE PSYCHO VILLAIN</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;padding:20px;min-height:100vh;
+  background:#080d0b;color:#eaffef;
+  font-family:Arial,sans-serif;
+}
+.container{
+  max-width:600px;margin:40px auto;
+  background:#101a14;border:1px solid #20d86b;
+  border-radius:14px;padding:24px;
+  box-shadow:0 0 20px #00ff6640;
+}
+h1{color:#20f779;text-align:center}
+input,textarea,button{
+  width:100%;padding:13px;margin:9px 0;
+  border-radius:7px;border:1px solid #20d86b;
+  background:#07100b;color:white;font-size:16px;
+}
+button{
+  background:#16c75b;color:#001b09;
+  font-weight:bold;cursor:pointer;
+}
+.notice{
+  background:#07100b;padding:12px;
+  margin-top:12px;border-left:3px solid #20d86b;
+  overflow-wrap:anywhere;
+}
+.small{color:#9bb5a3;font-size:13px;text-align:center}
+#panel{display:none}
+</style>
+</head>
+<body>
+
+<div class="container" id="login">
+  <h1>ADMIN LOGIN</h1>
+  <p class="small">THE PSYCHO VILLAIN</p>
+  <input type="password" id="password" placeholder="Admin Password">
+  <button onclick="login()">LOGIN</button>
+  <p id="error" style="color:#ff6868"></p>
+</div>
+
+<div class="container" id="panel">
+  <h1>ADMIN PANEL</h1>
+  <p class="small">Welcome, Admin!</p>
+
+  <h3>Welcome Message পরিবর্তন</h3>
+  <textarea id="welcome" placeholder="নতুন Welcome Message"></textarea>
+  <button onclick="saveWelcome()">Save Message</button>
+
+  <hr style="border-color:#285438;margin:25px 0">
+
+  <h3>নতুন Notice যোগ করো</h3>
+  <textarea id="noticeInput" placeholder="তোমার Notice লিখো"></textarea>
+  <button onclick="addNotice()">Add Notice</button>
+
+  <h3>বর্তমান Notice</h3>
+  <div id="notices"></div>
+
+  <button onclick="logout()" style="background:#a83232;color:white;margin-top:25px">
+    LOGOUT
+  </button>
+</div>
+
+<script>
+// ডেমো পাসওয়ার্ড এখানে নিজের নতুন পাসওয়ার্ড দিয়ে বদলাও।
+const ADMIN_PASSWORD = "CHANGE_THIS_PASSWORD";
+
+function login(){
+  const entered = document.getElementById("password").value;
+  if(entered === ADMIN_PASSWORD){
+    document.getElementById("login").style.display="none";
+    document.getElementById("panel").style.display="block";
+    loadData();
+  }else{
+    document.getElementById("error").textContent="Wrong Password!";
+  }
+}
+
+function saveWelcome(){
+  localStorage.setItem("welcomeMessage",
+    document.getElementById("welcome").value);
+  alert("Message saved!");
+}
+
+function addNotice(){
+  const input=document.getElementById("noticeInput");
+  const value=input.value.trim();
+  if(!value)return alert("আগে Notice লিখো");
+
+  const list=JSON.parse(localStorage.getItem("notices")||"[]");
+  list.push(value);
+  localStorage.setItem("notices",JSON.stringify(list));
+  input.value="";
+  showNotices();
+}
+
+function showNotices(){
+  const list=JSON.parse(localStorage.getItem("notices")||"[]");
+  document.getElementById("notices").innerHTML="";
+  list.forEach((item,index)=>{
+    const div=document.createElement("div");
+    div.className="notice";
+
+    const p=document.createElement("p");
+    p.textContent=item;
+
+    const btn=document.createElement("button");
+    btn.textContent="Delete";
+    btn.onclick=()=>{
+      const updated=JSON.parse(localStorage.getItem("notices")||"[]");
+      updated.splice(index,1);
+      localStorage.setItem("notices",JSON.stringify(updated));
+      showNotices();
+    };
+
+    div.append(p,btn);
+    document.getElementById("notices").appendChild(div);
+  });
+}
+
+function loadData(){
+  document.getElementById("welcome").value=
+    localStorage.getItem("welcomeMessage")||"";
+  showNotices();
+}
+
+function logout(){
+  document.getElementById("panel").style.display="none";
+  document.getElementById("login").style.display="block";
+  document.getElementById("password").value="";
+}
+</script>
+</body>
+</html>
